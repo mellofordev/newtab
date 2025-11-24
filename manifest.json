@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "newtab",
+  "description": "new tab extension for your productivity",
+  "version": "1.0.0",
+  "icons": {
+    "128": "public/vite.svg"
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
+}
