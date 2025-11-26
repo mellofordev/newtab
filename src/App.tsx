@@ -1,6 +1,7 @@
-import Clock from "@/components/widgets/clock"
+
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
 import SlotMaker from "./components/widgets/slot-maker"
+import DayProgress from "./components/widgets/day-progress"
 function App() {
   const { open } = useSidebar()
 
@@ -25,8 +26,9 @@ function App() {
       >
         <SidebarTrigger/>
       </div>
-      <div className="flex flex-col justify-center items-center gap-1">
-      <Clock/>
+      <div className="flex flex-col justify-center items-center gap-4">
+      {/* <Clock/> */}
+      <DayProgress/>
       <SlotMaker/>
       </div>
     </div>
