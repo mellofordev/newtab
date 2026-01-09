@@ -7,7 +7,7 @@ function App() {
 
   return (
     <div 
-      className={`fixed inset-0 flex items-center justify-center transition-all duration-200 ease-linear overflow-hidden [background:radial-gradient(125%_125%_at_50%_10%,#000_40%,#63e_100%)] ${
+      className={`fixed inset-0 flex items-center justify-center transition-all duration-200 ease-linear overflow-hidden bg-black ${
         open ? 'm-2 rounded-3xl' : ''
       }`}
       style={{
