@@ -135,8 +135,8 @@ export default function SlotMaker() {
                 </DialogTrigger>
                 <DialogContent>
                     <DialogHeader className="flex flex-col justify-center items-center">
-                        {steps[currentStep].icon && React.createElement(steps[currentStep].icon, { className: "size-20 font-light" })}
-                        <DialogTitle className="font-instrument-serif text-2xl font-light">{steps[currentStep].title}</DialogTitle>
+                        {steps[currentStep].icon && React.createElement(steps[currentStep].icon, { className: "size-16 text-white/40" })}
+                        <DialogTitle>{steps[currentStep].title}</DialogTitle>
                     </DialogHeader>
                     {steps[currentStep].content}
                     <DialogFooter>

@@ -30,11 +30,11 @@ export default function SlotDialog({ slot, children }: SlotDialogProps) {
             <DialogTrigger asChild>
                 {children}
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader className="flex flex-col">
-                    <div className="flex flex-row items-center">
-                    <Flower2 className="size-8" style={{ color: slot.color }} />
-                    <DialogTitle className="font-instrument-serif text-3xl font-light">
+            <DialogContent>
+                <DialogHeader>
+                    <div className="flex flex-row items-center gap-2">
+                    <Flower2 className="size-6" style={{ color: slot.color }} />
+                    <DialogTitle className="text-lg normal-case tracking-normal">
                         {slot.name}
                     </DialogTitle>
                     </div>
@@ -49,7 +49,7 @@ export default function SlotDialog({ slot, children }: SlotDialogProps) {
                             />
                 </div>
 
-                <DialogFooter className="flex flex-row gap-2 sm:justify-between border-t border-dashed pt-2">
+                <DialogFooter className="flex flex-row gap-2 sm:justify-between border-t border-dashed border-white/[0.08] pt-2">
                     <Button 
                         variant="ghost" 
                         size="sm"
