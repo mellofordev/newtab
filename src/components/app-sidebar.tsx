@@ -105,7 +105,7 @@ export function AppSidebar() {
                 <SidebarMenuItem key={widget.id}>
                   <SidebarMenuButton onClick={() => toggleWidget(widget.id)}>
                     <span className="flex items-center gap-2 w-full">
-                      <span className="text-sm">{widget.icon}</span>
+                      <widget.icon className="w-4 h-4" />
                       <span>{widget.name}</span>
                       {isActive && (
                         <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white/60" />

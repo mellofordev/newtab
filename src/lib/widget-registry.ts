@@ -1,11 +1,12 @@
 import { lazy, type ComponentType } from 'react'
+import { Clock, CloudSun, CircleDashed, StickyNote, LayoutGrid, type LucideIcon } from 'lucide-react'
 
 export type WidgetSize = 1 | 2 | 3
 
 export type WidgetDefinition = {
   id: string
   name: string
-  icon: string
+  icon: LucideIcon
   component: React.LazyExoticComponent<ComponentType>
   colSpan: WidgetSize
 }
@@ -14,28 +15,35 @@ export const widgetRegistry: WidgetDefinition[] = [
   {
     id: 'clock',
     name: 'Clock',
-    icon: '⏱',
+    icon: Clock,
     component: lazy(() => import('@/components/widgets/clock-widget')),
     colSpan: 2,
   },
   {
     id: 'weather',
     name: 'Weather',
-    icon: '☀',
+    icon: CloudSun,
     component: lazy(() => import('@/components/widgets/weather-widget')),
     colSpan: 1,
   },
   {
     id: 'day-progress',
     name: 'Day Progress',
-    icon: '◔',
+    icon: CircleDashed,
     component: lazy(() => import('@/components/widgets/day-progress-widget')),
+    colSpan: 1,
+  },
+  {
+    id: 'sticky-note',
+    name: 'Sticky Note',
+    icon: StickyNote,
+    component: lazy(() => import('@/components/widgets/sticky-note-widget')),
     colSpan: 1,
   },
   {
     id: 'slots',
     name: 'Slots',
-    icon: '▦',
+    icon: LayoutGrid,
     component: lazy(() => import('@/components/widgets/slot-maker')),
     colSpan: 3,
   },
