@@ -8,7 +8,10 @@ import {
   refetchMissingMetadata,
 } from "@/store/inspo";
 import type { InspoItem } from "@/store/inspo";
-import { Plus, Pencil, Link, ArrowRight, Loader2 } from "lucide-react";
+import { Plus, Pencil, Link, ArrowRight, Loader2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { flushPendingInspo } from "@/lib/inspo-api";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +36,55 @@ function getFaviconUrl(url: string) {
   }
 }
 
+function UrlInput({
+  value,
+  onChange,
+  onSubmit,
+  onKeyDown,
+  placeholder = "https://...",
+  error,
+  autoFocus,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSubmit: () => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+  placeholder?: string;
+  error?: string;
+  autoFocus?: boolean;
+}) {
+  return (
+    <div>
+      <div className="flex items-center gap-3 bg-white/[0.05] border border-white/[0.08] rounded-2xl px-4 py-3">
+        <Link className="w-4 h-4 text-white/30 shrink-0" />
+        <input
+          type="url"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={placeholder}
+          className="bg-transparent text-white text-sm w-full outline-none placeholder:text-white/20"
+          autoFocus={autoFocus}
+        />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onSubmit}
+          disabled={!value.trim()}
+          className="shrink-0 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-20"
+        >
+          <ArrowRight className="w-4 h-4 text-white" />
+        </Button>
+      </div>
+      {error && (
+        <p className="text-red-400/70 text-[10px] font-dot mt-2 px-1 tracking-wider uppercase">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ItemCard({ item, editMode }: { item: InspoItem; editMode: boolean }) {
   const hasOgImage = !!item.ogImage;
   const loading = !item.metaFetched;
@@ -45,21 +97,21 @@ function ItemCard({ item, editMode }: { item: InspoItem; editMode: boolean }) {
       onClick={(e) => editMode && e.preventDefault()}
       className="relative group rounded-2xl bg-white/[0.04] border border-white/[0.06] overflow-hidden flex flex-col hover:bg-white/[0.07] transition-colors"
     >
-      {/* Delete button (edit mode) */}
       {editMode && (
-        <button
+        <Button
+          variant="destructive"
+          size="icon-sm"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             removeInspo(item.id);
           }}
-          className="z-50 absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white hover:bg-red-600 transition-colors cursor-pointer"
+          className="z-50 absolute -top-2 -right-2 size-6 rounded-full"
         >
-          <span className="text-xs font-bold leading-none">×</span>
-        </button>
+          <X className="w-3 h-3" />
+        </Button>
       )}
 
-      {/* OG Image or favicon fallback */}
       {hasOgImage ? (
         <div
           className="w-full h-24 bg-cover bg-center"
@@ -79,21 +131,17 @@ function ItemCard({ item, editMode }: { item: InspoItem; editMode: boolean }) {
         </div>
       )}
 
-      {/* Content */}
       <div className="p-3 flex flex-col gap-1.5 flex-1">
-        {/* Title */}
         <p className="text-white text-[13px] font-medium line-clamp-2 leading-snug">
           {item.title}
         </p>
 
-        {/* Description */}
         {item.description && (
           <p className="text-white/30 text-[11px] line-clamp-2 leading-relaxed">
             {item.description}
           </p>
         )}
 
-        {/* Domain + type badge */}
         <div className="flex items-center justify-between mt-auto pt-1.5">
           <span className="text-white/25 text-[10px] truncate max-w-[60%]">
             {extractDomain(item.url)}
@@ -122,12 +170,10 @@ export default function InspoWidget() {
   const [error, setError] = useState("");
   const [drawerError, setDrawerError] = useState("");
 
-  // On mount, re-fetch metadata for items that don't have it yet
   useEffect(() => {
     refetchMissingMetadata();
   }, []);
 
-  // Get unique favicons by domain (max 5 shown)
   const uniqueFavicons = items
     .reduce<string[]>((acc, item) => {
       const favicon = getFaviconUrl(item.url);
@@ -147,6 +193,7 @@ export default function InspoWidget() {
     ).size - 5;
 
   const handleCardClick = () => {
+    flushPendingInspo();
     setDrawerOpen(true);
   };
 
@@ -209,20 +256,6 @@ export default function InspoWidget() {
     }
   };
 
-  const handleDialogKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleDialogSubmit();
-    }
-  };
-
-  const handleDrawerKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleDrawerSubmit();
-    }
-  };
-
   return (
     <>
       {/* Card face */}
@@ -270,23 +303,26 @@ export default function InspoWidget() {
               <span className="text-[11px] text-[#8a8a8a] tracking-wider font-medium">
                 {items.length} {items.length === 1 ? "link" : "links"}
               </span>
-              <button
+              <Button
+                variant="destructive"
+                size="icon-sm"
                 onClick={handleAddClick}
-                className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center hover:bg-red-600 transition-colors cursor-pointer"
+                className="rounded-full bg-red-500 hover:bg-red-600"
               >
-                <Plus className="w-4 h-4 text-white" />
-              </button>
+                <Plus className="w-4 h-4" />
+              </Button>
             </div>
           </>
         ) : (
-          /* Empty state */
           <div className="flex-1 flex flex-col items-center justify-center gap-3 px-5">
-            <button
+            <Button
+              variant="ghost"
+              size="icon-lg"
               onClick={handleAddClick}
-              className="w-12 h-12 rounded-full border-2 border-dashed border-black/15 flex items-center justify-center hover:border-black/25 transition-colors cursor-pointer"
+              className="rounded-full border-2 border-dashed border-black/15 hover:border-black/25 hover:bg-transparent"
             >
               <Plus className="w-5 h-5 text-black/25" />
-            </button>
+            </Button>
             <p className="text-[#8a8a8a] text-xs text-center">
               Save inspiration links here
             </p>
@@ -303,33 +339,22 @@ export default function InspoWidget() {
           </DialogHeader>
 
           <div className="px-6">
-            <div className="flex items-center gap-3 bg-white/[0.05] border border-white/[0.08] rounded-2xl px-4 py-3">
-              <Link className="w-4 h-4 text-white/30 shrink-0" />
-              <input
-                type="url"
-                value={url}
-                onChange={(e) => {
-                  setUrl(e.target.value);
-                  setError("");
-                }}
-                onKeyDown={handleDialogKeyDown}
-                placeholder="https://..."
-                className="bg-transparent text-white text-sm w-full outline-none placeholder:text-white/20"
-                autoFocus
-              />
-              <button
-                onClick={handleDialogSubmit}
-                disabled={!url.trim()}
-                className="shrink-0 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center transition-all hover:scale-[1.1] hover:bg-white/20 active:scale-[0.95] disabled:opacity-20 disabled:hover:scale-100 cursor-pointer"
-              >
-                <ArrowRight className="w-4 h-4 text-white" />
-              </button>
-            </div>
-            {error && (
-              <p className="text-red-400/70 text-[10px] font-dot mt-2 px-1 tracking-wider uppercase">
-                {error}
-              </p>
-            )}
+            <UrlInput
+              value={url}
+              onChange={(v) => {
+                setUrl(v);
+                setError("");
+              }}
+              onSubmit={handleDialogSubmit}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleDialogSubmit();
+                }
+              }}
+              error={error}
+              autoFocus
+            />
           </div>
 
           <div className="h-6" />
@@ -351,55 +376,49 @@ export default function InspoWidget() {
               </DrawerDescription>
             </div>
             {items.length > 0 && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => setEditMode(!editMode)}
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                className={`rounded-full ${
                   editMode
-                    ? "bg-white/20 text-white"
-                    : "bg-white/[0.06] text-white/40 hover:text-white/60"
+                    ? "bg-white/20 text-white hover:bg-white/30"
+                    : "bg-white/[0.06] text-white/40 hover:text-white/60 hover:bg-white/[0.1]"
                 }`}
               >
                 <Pencil className="w-3.5 h-3.5" />
-              </button>
+              </Button>
             )}
           </DrawerHeader>
 
           {/* Add URL input in drawer */}
           <div className="px-6 pb-4">
-            <div className="flex items-center gap-3 bg-white/[0.05] border border-white/[0.08] rounded-2xl px-4 py-3">
-              <Link className="w-4 h-4 text-white/30 shrink-0" />
-              <input
-                type="url"
-                value={drawerUrl}
-                onChange={(e) => {
-                  setDrawerUrl(e.target.value);
-                  setDrawerError("");
-                }}
-                onKeyDown={handleDrawerKeyDown}
-                placeholder="Paste a link..."
-                className="bg-transparent text-white text-sm w-full outline-none placeholder:text-white/20"
-              />
-              <button
-                onClick={handleDrawerSubmit}
-                disabled={!drawerUrl.trim()}
-                className="shrink-0 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center transition-all hover:scale-[1.1] hover:bg-white/20 active:scale-[0.95] disabled:opacity-20 disabled:hover:scale-100 cursor-pointer"
-              >
-                <ArrowRight className="w-4 h-4 text-white" />
-              </button>
-            </div>
-            {drawerError && (
-              <p className="text-red-400/70 text-[10px] font-dot mt-2 px-1 tracking-wider uppercase">
-                {drawerError}
-              </p>
-            )}
+            <UrlInput
+              value={drawerUrl}
+              onChange={(v) => {
+                setDrawerUrl(v);
+                setDrawerError("");
+              }}
+              onSubmit={handleDrawerSubmit}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleDrawerSubmit();
+                }
+              }}
+              placeholder="Paste a link..."
+              error={drawerError}
+            />
           </div>
 
           {/* Grid */}
-          <div className="grid grid-cols-2 gap-3 px-6 pb-6 overflow-y-auto">
-            {items.map((item) => (
-              <ItemCard key={item.id} item={item} editMode={editMode} />
-            ))}
-          </div>
+          <ScrollArea className="flex-1 min-h-0">
+            <div className="grid grid-cols-2 gap-3 px-6 pb-6">
+              {items.map((item) => (
+                <ItemCard key={item.id} item={item} editMode={editMode} />
+              ))}
+            </div>
+          </ScrollArea>
         </DrawerContent>
       </Drawer>
     </>

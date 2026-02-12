@@ -27,15 +27,19 @@ if (addInspoUrl) {
 }
 
 // Pick up pending items saved by the extension toolbar icon
-if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-  chrome.storage.local.get('PENDING_INSPO').then((result) => {
-    const pending = (result.PENDING_INSPO ?? []) as Array<{ url: string; title?: string }>
-    if (pending.length === 0) return
+export async function flushPendingInspo() {
+  if (typeof chrome === 'undefined' || !chrome.storage?.local) return
 
-    for (const item of pending) {
-      addInspo({ url: item.url, title: item.title || undefined })
-    }
+  const result = await chrome.storage.local.get('PENDING_INSPO')
+  const pending = (result.PENDING_INSPO ?? []) as Array<{ url: string; title?: string }>
+  if (pending.length === 0) return
 
-    chrome.storage.local.remove('PENDING_INSPO')
-  })
+  for (const item of pending) {
+    addInspo({ url: item.url, title: item.title || undefined })
+  }
+
+  await chrome.storage.local.remove('PENDING_INSPO')
 }
+
+// Flush on initial load
+flushPendingInspo()
