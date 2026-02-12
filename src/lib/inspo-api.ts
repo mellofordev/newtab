@@ -17,9 +17,25 @@ window.__inspo = {
 const params = new URLSearchParams(window.location.search)
 const addInspoUrl = params.get('add_inspo')
 if (addInspoUrl) {
-  addInspo({ url: decodeURIComponent(addInspoUrl) })
+  const title = params.get('add_inspo_title') || undefined
+  addInspo({ url: decodeURIComponent(addInspoUrl), title })
   params.delete('add_inspo')
+  params.delete('add_inspo_title')
   const clean = params.toString()
   const newUrl = window.location.pathname + (clean ? `?${clean}` : '')
   history.replaceState(null, '', newUrl)
+}
+
+// Pick up pending items saved by the extension toolbar icon
+if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+  chrome.storage.local.get('PENDING_INSPO').then((result) => {
+    const pending = (result.PENDING_INSPO ?? []) as Array<{ url: string; title?: string }>
+    if (pending.length === 0) return
+
+    for (const item of pending) {
+      addInspo({ url: item.url, title: item.title || undefined })
+    }
+
+    chrome.storage.local.remove('PENDING_INSPO')
+  })
 }

@@ -5,7 +5,10 @@ export type InspoItem = {
   type: 'website' | 'x-post'
   url: string
   title: string
+  description?: string
+  ogImage?: string
   addedAt: number
+  metaFetched?: boolean
 }
 
 const INSPO_KEY = 'INSPO_ITEMS'
@@ -44,21 +47,66 @@ export const extractDomain = (url: string): string => {
   }
 }
 
+const updateInspo = (id: string, data: Partial<InspoItem>) => {
+  inspoStore.set((prev) =>
+    prev.map((item) => (item.id === id ? { ...item, ...data } : item))
+  )
+  saveToStorage(inspoStore.get())
+}
+
+async function fetchMetadata(id: string, url: string) {
+  try {
+    const res = await fetch(
+      `https://api.microlink.io/?url=${encodeURIComponent(url)}`
+    )
+    if (!res.ok) return
+
+    const json = await res.json()
+    if (json.status !== 'success' || !json.data) return
+
+    const { title, description, image } = json.data
+
+    updateInspo(id, {
+      title: title || extractDomain(url),
+      description: description || undefined,
+      ogImage: image?.url || undefined,
+      metaFetched: true,
+    })
+  } catch {
+    // Silently fail — keep domain as title
+    updateInspo(id, { metaFetched: true })
+  }
+}
+
 export const addInspo = (input: { url: string; title?: string; type?: 'website' | 'x-post' }) => {
   const items = inspoStore.get()
   if (items.some((item) => item.url === input.url)) return
 
   const type = input.type ?? detectInspoType(input.url)
   const title = input.title ?? extractDomain(input.url)
+  const id = crypto.randomUUID()
 
   inspoStore.set((prev) => [
-    { id: crypto.randomUUID(), type, url: input.url, title, addedAt: Date.now() },
+    { id, type, url: input.url, title, addedAt: Date.now(), metaFetched: false },
     ...prev,
   ])
   saveToStorage(inspoStore.get())
+
+  // Async fetch OG metadata and update
+  fetchMetadata(id, input.url)
 }
 
 export const removeInspo = (id: string) => {
   inspoStore.set((prev) => prev.filter((item) => item.id !== id))
   saveToStorage(inspoStore.get())
+}
+
+// Re-fetch metadata for items that failed or were added before this feature
+export const refetchMissingMetadata = () => {
+  const items = inspoStore.get()
+  for (const item of items) {
+    if (!item.metaFetched) {
+      fetchMetadata(item.id, item.url)
+    }
+  }
 }

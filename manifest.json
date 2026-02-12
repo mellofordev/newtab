@@ -8,5 +8,13 @@
   },
   "chrome_url_overrides": {
     "newtab": "index.html"
-  }
+  },
+  "action": {
+    "default_icon": "public/vite.svg",
+    "default_title": "Save to Inspo"
+  },
+  "background": {
+    "service_worker": "public/background.js"
+  },
+  "permissions": ["activeTab", "storage"]
 }
