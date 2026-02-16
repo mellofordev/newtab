@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from 'react'
-import { Clock, CloudSun, CircleDashed, StickyNote, LayoutGrid, Lightbulb, type LucideIcon } from 'lucide-react'
+import { Clock, CloudSun, CircleDashed, StickyNote, LayoutGrid, Lightbulb, Users, type LucideIcon } from 'lucide-react'
 
 export type WidgetSize = 1 | 2 | 3
 
@@ -52,6 +52,13 @@ export const widgetRegistry: WidgetDefinition[] = [
     name: 'Inspo',
     icon: Lightbulb,
     component: lazy(() => import('@/components/widgets/inspo-widget')),
+    colSpan: 1,
+  },
+  {
+    id: 'council',
+    name: 'Council',
+    icon: Users,
+    component: lazy(() => import('@/components/widgets/council-widget')),
     colSpan: 1,
   },
 ]
